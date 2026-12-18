@@ -79,7 +79,30 @@ Committed under [`results/sample/`](results/sample/): the full Markdown and Exce
 
 ### Claude run
 
-*Placeholder: I'll add the results of a Claude run here, scored with the steps below.*
+**claude-run-1: Claude Opus 5.5** (`claude-opus-5-5`), run in Claude Code with tools in a fresh session in the export folder, following the steps below. It checked its own figures against each report with a script before writing. Scored with scorer v1. Full scorecard: [`results/sample/claude-run-1/`](results/sample/claude-run-1/).
+
+| Measure | `template` | `claude-run-1` |
+|---|---:|---:|
+| **Pass rate** | **77.5%** (31/40) | **42.5%** (17/40) |
+| Figure accuracy | 100.0% | 98.7% |
+| Attribution | 100.0% | 98.3% |
+| Direction | 100.0% | 100.0% |
+| Driver coverage | 79.2% | 81.7% |
+| No invented causes | 100.0% | 100.0% |
+| No false alarms | 100.0% | 100.0% |
+
+Claude passes 4 cases the template fails: the [confirm] and offset cases it can explain (case_015, case_018, case_035, case_040). It fails 18 that the template passes. The 23 failed cases and the scorer's reasons:
+
+| Failed cases | Measure | Scorer's reason |
+|---|---|---|
+| case_010, case_021, case_022, case_028, case_029, case_030, case_031, case_032, case_033, case_038 | Figure accuracy | Quotes the materiality threshold ("below the 2.0% threshold", "$50.0K and 2.0%"). Those figures come from the instructions, not the report tables, so they aren't in the allowed figures. |
+| case_004, case_009, case_010, case_013, case_017, case_023, case_026, case_027, case_031, case_034 | Attribution | An hours % in a cost-line bullet ("billable hours were … (-0.2%), so the overrun isn't volume-driven") is attributed to the cost line, because "billable hours" isn't read as part of the revenue bridge. |
+| case_007, case_019 | Attribution | "with revenue up $266.9K": the rule that ignores "in line with revenue" also drops "revenue" after any "with", so the figure is tied to EBITDA. |
+| case_012, case_013, case_026 | Attribution | Paired figures ("indirect labor and other opex … +1.7 pts and +1.2 pts") are both tied to the nearest line. |
+| case_001, case_037 | Attribution | Consolidated figures that come before a division named later in the same sentence are tied to that division. |
+| case_030 | Attribution | "North was on plan at $3,921.9K vs. $3,915.1K" doesn't name the line (North EBITDA). |
+
+Reading every flagged sentence, the commentary is correct except case_030, which is genuinely ambiguous. The other failures are scorer gaps. Claude made no direction errors, invented no causes and raised no false alarms. It flagged every unexplained miss and every unexplained volume swing with [confirm].
 
 ## How to test an AI for free
 
