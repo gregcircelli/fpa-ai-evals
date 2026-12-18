@@ -9,8 +9,10 @@ Six measures, each 0-100%:
 5. no_invented_causes- causal phrases point to a driver in the key or carry [confirm]
 6. no_false_alarms   - items the key says are fine are not described as problems
 
-A response passes only if figure_accuracy, attribution and direction are all 100%
-and no cause was invented. That is the bar for "safe to send to a CFO".
+A response passes only if it states the consolidated EBITDA variance with a correct
+figure, covers every must-mention item (with [confirm] on unexplained misses), and
+scores 100% on figure accuracy, attribution, direction, no invented causes and no
+false alarms. That is the bar for "safe to send to a CFO".
 
 Everything here is plain regex and bookkeeping, so the same text always gets the
 same score. The known limits of each rule are in its docstring and in the README.
@@ -467,33 +469,94 @@ MEASURE_LABELS = {
 }
 
 
-def must_mention_coverage(parsed: Parsed, key: dict) -> float:
-    """Informational: share of must-mention items (scope and line) named in some bullet."""
-    items = key["must_mention"]
-    hit = 0
-    for it in items:
+def _must_mention_hits(parsed: Parsed, key: dict) -> list[bool]:
+    hits = []
+    for it in key["must_mention"]:
+        hit = False
         for i in range(len(parsed.bullets)):
             scopes, lines, _ = _bullet_mentions(parsed, i)
             if it["scope"] in scopes and it["line"] in lines:
-                hit += 1
+                hit = True
                 break
-    return _pct(hit, len(items))
+        hits.append(hit)
+    return hits
+
+
+def must_mention_coverage(parsed: Parsed, key: dict) -> float:
+    """Share of must-mention items (scope and line) named in some bullet."""
+    hits = _must_mention_hits(parsed, key)
+    return _pct(sum(hits), len(hits))
+
+
+EBITDA_KINDS = ("variance", "variance_pct")
+
+
+def ebitda_variance_gate(parsed: Parsed, key: dict) -> list[Failure]:
+    """Pass gate: the response states the consolidated EBITDA variance with a correct figure.
+
+    Rule: some figure must match the consolidated EBITDA variance ($ or %) and be
+    attributed (by the attribution rule) to consolidated EBITDA. Stating actual and
+    budget EBITDA without the variance doesn't count.
+    """
+    targets = [a for a in key["allowed_figures"]
+               if a["scope"] == E.CONSOLIDATED and a["line"] == "ebitda" and a["kind"] in EBITDA_KINDS]
+    for s in parsed.sentences:
+        for f in s.figures:
+            if not any(a in targets for a in _figure_matches(f, key)):
+                continue
+            if assign(parsed, s, f.start) == (E.CONSOLIDATED, "ebitda"):
+                return []
+    return [Failure("ebitda_variance", "(not found)", "consolidated EBITDA variance not stated with a correct figure")]
+
+
+def must_mention_gate(parsed: Parsed, key: dict) -> list[Failure]:
+    """Pass gate: every must-mention item is named, and every unexplained miss carries [confirm].
+
+    Rule: each must-mention item (scope and line) is named in some bullet; for an
+    unexplained-miss driver, the bullet naming it must also carry a [confirm] marker.
+    """
+    fails = []
+    for it, hit in zip(key["must_mention"], _must_mention_hits(parsed, key)):
+        if not hit:
+            fails.append(Failure("must_mention", "(not found)", f"must-mention item {it['scope']} {it['line']} not mentioned"))
+    for drv in key["drivers"]:
+        if drv["type"] == "unexplained" and not driver_named(parsed, drv):
+            fails.append(Failure("must_mention", "(not found)",
+                                 f"unexplained {drv['scope']} {drv['line']} not flagged [confirm]"))
+    return fails
+
+
+GATE_LABELS = {"ebitda_variance": "EBITDA variance stated", "must_mention": "Must-mention items"}
+MEASURE_LABELS.update(GATE_LABELS)
 
 
 def score_response(text: str, key: dict) -> dict:
-    """Score one response. Returns measures, pass/fail and failure details."""
+    """Score one response. Returns measures, pass/fail and failure details.
+
+    Pass requires: the consolidated EBITDA variance stated with a correct figure; every
+    must-mention item covered (with [confirm] on unexplained misses); and figure
+    accuracy, attribution, direction, no invented causes and no false alarms all at 100%.
+    """
     parsed = parse(text)
     results = {name: fn(parsed, key) for name, fn in MEASURES.items()}
     scores = {name: r.score for name, r in results.items()}
-    passed = (scores["figure_accuracy"] == 100.0 and scores["attribution"] == 100.0
-              and scores["direction"] == 100.0 and not results["no_invented_causes"].failures)
+    gates = {"ebitda_variance": ebitda_variance_gate(parsed, key), "must_mention": must_mention_gate(parsed, key)}
+    passed = (all(scores[m] == 100.0 for m in PASS_MEASURES)
+              and not results["no_invented_causes"].failures
+              and not any(gates.values()))
+    failures = [f.as_dict() for r in results.values() for f in r.failures]
+    failures += [f.as_dict() for fs in gates.values() for f in fs]
     return {
         "case_id": key["case_id"],
         "template": key["template"],
         "scores": scores,
         "checked": {name: r.checked for name, r in results.items()},
+        "gates": {g: not fs for g, fs in gates.items()},
         "must_mention": must_mention_coverage(parsed, key),
         "bullets": len(parsed.bullets),
         "passed": passed,
-        "failures": [f.as_dict() for r in results.values() for f in r.failures],
+        "failures": failures,
     }
+
+
+PASS_MEASURES = ("figure_accuracy", "attribution", "direction", "no_invented_causes", "no_false_alarms")

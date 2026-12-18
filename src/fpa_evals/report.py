@@ -11,7 +11,8 @@ from .cases import TEMPLATE_DESCRIPTIONS, load_case_ids, load_key
 from .runs import load_run
 from .scoring import MEASURE_LABELS, MEASURES, score_response
 
-PASS_RULE = "Pass = figure accuracy, attribution and direction all 100% and no invented causes."
+PASS_RULE = ("Pass = consolidated EBITDA variance stated with a correct figure, every must-mention item covered "
+             "([confirm] on unexplained misses), and figures, attribution, direction, no invented causes and no false alarms all 100%.")
 
 
 def _avg(xs: list[float]) -> float:

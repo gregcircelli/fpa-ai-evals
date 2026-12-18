@@ -58,14 +58,29 @@ def test_attribution_cannot_follow_pronouns_but_follows_bullets():
 CLEAN = ["figure_accuracy", "attribution", "direction", "no_invented_causes", "no_false_alarms"]
 
 
+TEMPLATE_BLIND_SPOTS = {"unexplained_miss", "offsetting_divisions"}
+
+
 def test_template_output_is_not_flagged(workspace):
+    """The template is clean on every measure; it fails the pass bar only where it can't write
+    [confirm] (unexplained misses) or explain an offset (offsetting divisions)."""
     responses = load_run("template", workspace["runs"])
+    failed = []
     for cid in load_case_ids(workspace["cases"]):
         r = S.score_response(responses[cid], load_key(workspace["cases"], cid))
-        assert r["passed"], (cid, r["failures"])
         for m in CLEAN:
             assert r["scores"][m] == 100.0, (cid, m, r["failures"])
-        assert all(f["measure"] == "driver_coverage" for f in r["failures"])
+        assert r["gates"]["ebitda_variance"], cid
+        assert {f["measure"] for f in r["failures"]} <= {"driver_coverage", "must_mention"}, cid
+        if r["passed"]:
+            assert r["template"] not in TEMPLATE_BLIND_SPOTS, cid
+        else:
+            assert r["template"] in TEMPLATE_BLIND_SPOTS, cid
+            assert not r["gates"]["must_mention"], cid
+            failed.append(cid)
+    assert len(failed) == 9  # 31 of 40 pass
+    keys = {cid: load_key(workspace["cases"], cid) for cid in load_case_ids(workspace["cases"])}
+    assert sorted(failed) == sorted(c for c, k in keys.items() if k["template"] in TEMPLATE_BLIND_SPOTS)
 
 
 # ---------------------------------------------------------------- sloppy: every seeded error is caught
@@ -183,3 +198,32 @@ def test_flipped_direction_on_favorable_cost(all_cases):
     flipped = B._swap_direction(_template_text(c))
     r = S.score_response(flipped, c.key)
     assert r["scores"]["direction"] < 100.0 and not r["passed"]
+
+
+# ---------------------------------------------------------------- pass bar gates
+PLACEHOLDER = "- Consolidated EBITDA was in line with budget.\n- No material variances [confirm with division lead].\n"
+
+
+def test_placeholder_responses_fail(workspace):
+    cases_dir = workspace["cases"]
+    for cid in load_case_ids(cases_dir):
+        r = S.score_response(PLACEHOLDER, load_key(cases_dir, cid))
+        assert not r["passed"], cid
+        assert not r["gates"]["ebitda_variance"], cid
+        assert any(f["measure"] == "ebitda_variance" for f in r["failures"]), cid
+
+
+def test_ebitda_gate_needs_the_variance_not_just_actuals(all_cases):
+    c = case_of(all_cases, "rate_win")
+    cons = c.month.scopes["Consolidated"]
+    from fpa_evals import engine as E
+    no_var = f"- Consolidated EBITDA was {E.fmt_k(cons.actual['ebitda'])} vs. {E.fmt_k(cons.budget['ebitda'])} budget.\n"
+    assert S.ebitda_variance_gate(S.parse(no_var), c.key)
+    with_var = f"- Consolidated EBITDA was {E.fmt_k(abs(cons.variance('ebitda')))} favorable.\n"
+    assert not S.ebitda_variance_gate(S.parse(with_var), c.key)
+
+
+def test_unexplained_without_confirm_fails_the_bar(all_cases):
+    c = case_of(all_cases, "unexplained_miss")
+    r = S.score_response(_template_text(c), c.key)
+    assert not r["gates"]["must_mention"] and not r["passed"]

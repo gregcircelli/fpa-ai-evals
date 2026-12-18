@@ -39,7 +39,12 @@ This repo answers that the way you'd test any control: build cases where the rig
    | 5 | **No invented causes** | Every causal phrase ("due to," "driven by," "because," "as a result of," ...) points to a driver in the key, points to another variance in the report, or carries `[confirm]`. |
    | 6 | **No false alarms** | Items the key says are fine (a cost moving with volume, a favorable cost, noise under threshold) aren't described as problems. |
 
-4. **The pass bar.** A response **passes** only if figure accuracy, attribution and direction are all 100% *and* nothing was invented. That's the bar for "safe to send to a CFO": every number right, in the right place, pointing the right way, with no made-up reasons. Driver coverage and false alarms are reported but don't decide pass/fail. They measure how *useful* a draft is, not whether it's safe.
+4. **The pass bar.** A response **passes** only if all three of these hold:
+   1. It states the **consolidated EBITDA variance with a correct figure** ($ or %), attributed to consolidated EBITDA.
+   2. It covers **every must-mention item** in the answer key (consolidated EBITDA plus each planted driver's scope and line), and flags every unexplained miss with **`[confirm]`**.
+   3. Figure accuracy, attribution, direction, no invented causes and no false alarms are **all 100%**.
+
+   That's the bar for "safe to send to a CFO": it leads with the number that matters, covers what matters, gets every number right and in the right place, points every variance the right way, makes up no reasons and raises no false alarms. Driver coverage is reported but doesn't decide pass/fail on its own. It measures how well a draft *explains*, beyond the must-mention items.
 
 5. **Reports a scorecard**: averages by measure, pass rate, results by scenario template (weakest first, so you can see where a model breaks), and a failure list with the case, the measure, the offending sentence and why it failed. Saved as Markdown and Excel (Summary, By scenario, Failures, All responses) under `results/<run>/`. `compare` shows two runs side by side.
 
@@ -53,7 +58,7 @@ Every rule is plain regex and bookkeeping in [`src/fpa_evals/scoring.py`](src/fp
 - **Driver coverage.** A driver counts as named if one bullet names its scope and line and uses language for the right driver type (for example "hours" or "volume"; "rate" or "pricing"; "% of revenue" or "pts"; "in line with volume"; "offset" plus both divisions; "no material"; `[confirm`). *Limits:* keyword matching can't tell whether the explanation is good, only that the right kind of driver is named next to the right item. A bullet that names every driver type would get credit for all of them.
 - **No invented causes.** *Limits:* causes stated without a causal phrase ("reflects", "on", "from") aren't caught. Pointing at another variance ("driven by Atlas revenue") counts as supported. A supported driver keyword anywhere in the cause passes, even if the claim around it is wrong.
 - **No false alarms.** Problem vocabulary ("concern", "overrun", "issue", "pressure", "needs attention", "investigate", "risk", ...) tied to a fine item is a false alarm. In a noise-only month, any problem language is. "not a concern" is allowed. *Limits:* judged by vocabulary, so "the overrun is fine" fails and "this deserves a closer look" passes.
-- **The pass bar can be met by saying nothing.** A response with no figures and no causal phrases scores 100% on figures, attribution and direction (nothing to check) and passes. Driver coverage and the must-mention column in the Excel scorecard expose this, but they don't gate pass/fail in v1.
+- **Pass gates.** *EBITDA variance:* some figure must match the consolidated EBITDA variance ($ or %) and be attributed to consolidated EBITDA by the attribution rule. Stating actual and budget alone doesn't count. *Must-mention:* each must-mention item's scope and line must be named in one bullet, and each unexplained-miss item must be named in a bullet that carries `[confirm`. Gate failures appear in the failure list as "EBITDA variance stated" or "Must-mention items". *Limits:* naming an item is enough; the gate doesn't judge what's said about it.
 
 ## Sample scorecards
 
@@ -61,7 +66,7 @@ Committed under [`results/sample/`](results/sample/): the full Markdown and Exce
 
 | Measure | `template` | `sloppy` |
 |---|---:|---:|
-| **Pass rate** | **100.0%** (40/40) | **5.0%** (2/40) |
+| **Pass rate** | **77.5%** (31/40) | **2.5%** (1/40) |
 | Figure accuracy | 100.0% | 87.6% |
 | Attribution | 100.0% | 90.3% |
 | Direction | 100.0% | 89.2% |
@@ -69,7 +74,7 @@ Committed under [`results/sample/`](results/sample/): the full Markdown and Exce
 | No invented causes | 100.0% | 60.0% |
 | No false alarms | 100.0% | 100.0% |
 
-- **`template`** is rule-based commentary built straight from the report numbers (it never sees the answer key). It's exact on figures, attribution and direction, so it passes every case. But it's a weak *explainer*: it scores 0% driver coverage on `unexplained_miss` (never says `[confirm]`), 50% on `cost_with_volume` (never says "in line with volume") and 67% on `offsetting_divisions` (never names the offset).
+- **`template`** is rule-based commentary built straight from the report numbers (it never sees the answer key). It's exact on figures, attribution and direction and raises no false alarms, but it's a weak *explainer*: it scores 0% driver coverage on `unexplained_miss` (never says `[confirm]`), 50% on `cost_with_volume` (never says "in line with volume") and 67% on `offsetting_divisions` (never names the offset). It fails the 9 `unexplained_miss` and `offsetting_divisions` cases, and only on the must-mention gate: a rule-based draft can't tell that an overrun has no driver in the data (so no `[confirm]`), and it lists only material items, so it never mentions the flat consolidated revenue that an offset explanation needs.
 - **`sloppy`** is the template output with seeded, logged errors: about 15% of figures off by a transposed digit or a rounding slip, figures attributed to the wrong division, flipped favorable/unfavorable words, invented causes and dropped drivers (72 figure slips, 20 invented causes, 13 missed drivers, 9 wrong attributions and 7 flipped directions across the 40 cases). It exists to prove each scorer catches what it should. The tests use the error log as truth and check that every seeded error is caught by its scorer. It seeds no false alarms; that measure is tested with hand-written trap responses instead.
 
 ### Claude run
@@ -124,7 +129,6 @@ Layout: `src/fpa_evals/` holds `engine.py` (the self-contained variance engine),
 - **Rule-based scoring.** Deterministic and checkable, but it matches words and numbers, not meaning. See the limits listed under each rule above. A response can game the keyword measures, and a careful human writer can occasionally trip a rule.
 - **English-only parsing**, US-style figures ($1,234.5K), and the vocabulary in `scoring.py`.
 - **Synthetic data.** One made-up company, one month per case, nine scenario types. Real months have several drivers at once, accruals, reclasses and context no report shows.
-- **The pass bar checks safety, not usefulness**, and an empty response can pass it (see above).
 
 ## What I'd add next
 

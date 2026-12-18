@@ -45,7 +45,7 @@ def test_export_import_score_end_to_end(workspace, tmp_path):
     runs.import_responses(src, "dummy", workspace["cases"], runs_dir)
     imported = R.score_run("dummy", workspace["cases"], runs_dir)
     template = R.score_run("template", workspace["cases"], runs_dir)
-    assert imported["summary"] == template["summary"] and imported["pass_rate"] == 100.0
+    assert imported["summary"] == template["summary"] and imported["pass_rate"] == template["pass_rate"] == 77.5
 
 
 def test_import_rejects_missing_and_extra(workspace, tmp_path):
