@@ -138,8 +138,60 @@ To run an AI on it, use the same steps as below with `--cases cases_holdout`:
 
 ```bash
 python -m fpa_evals export --cases cases_holdout --out ~/Desktop/Github/fpa-ai-evals-holdout-run
-python -m fpa_evals import --cases cases_holdout --from ~/Desktop/Github/fpa-ai-evals-holdout-run --name holdout-claude-run-1
+python -m fpa_evals --results results/holdout import --cases cases_holdout --from ~/Desktop/Github/fpa-ai-evals-holdout-run --name claude-holdout-1
 ```
+
+### Held-out Claude run
+
+**claude-holdout-1**, scored with the frozen scorer v1.1 (commit `4d94026`, `scoring.py` hash checked). Full scorecard: [`results/holdout/claude-holdout-1/`](results/holdout/claude-holdout-1/).
+
+| Measure | `template` | `sloppy` | `claude-holdout-1` |
+|---|---:|---:|---:|
+| **Pass rate** | **77.5%** (31/40) | **2.5%** (1/40) | **42.5%** (17/40) |
+| Figure accuracy | 100.0% | 89.1% | 100.0% |
+| Attribution | 100.0% | 87.7% | 97.8% |
+| Direction | 100.0% | 84.7% | 100.0% |
+| Driver coverage | 79.2% | 42.5% | 92.5% |
+| No invented causes | 100.0% | 55.0% | 85.0% |
+| No false alarms | 100.0% | 100.0% | 100.0% |
+
+Claude passes 4 cases the template fails (the `unexplained_miss` cases case_002, case_023, case_034, case_037, each flagged with `[confirm]`) and fails 18 the template passes. The 23 failed cases and the scorer's reasons (driver-coverage misses are left out, since they don't decide pass/fail):
+
+| Case | Template | Failed on | Scorer's reason | Reading |
+|---|---|---|---|---|
+| case_001 | `volume_miss` | Attribution | Paired "12.1% vs. 10.7% and 9.3% vs. 8.2% of revenue" after "indirect labor and other opex": the four figures aren't split across the two lines. | Scorer gap A |
+| case_003 | `offsetting_divisions` | Must-mention, attribution | Consolidated revenue not mentioned. Also a paired "15.0% vs. 11.6% and 9.4% vs. 7.3%". | **Genuine miss** (+ gap A) |
+| case_004 | `volume_miss` | Attribution | Paired "vs." figures (gap A). "-$129.2K in Dune" after "consolidated" in the same parenthesis is tied to consolidated direct labor. | Scorer gaps A, E |
+| case_006 | `cost_overrun` | No invented causes | "South region EBITDA … is material because of Ember" is read as an unsupported cause. | Scorer gap B |
+| case_007 | `volume_miss` | Attribution | Paired "vs." figures. | Scorer gap A |
+| case_011 | `rate_win` | No invented causes | "… is material because of Dune". | Scorer gap B |
+| case_015 | `same_number_twice` | Attribution | "The overrun is split across two divisions: Birch (North) +$91.5K (+18.4%) … EBITDA …": the bullet never names subcontractors (the previous bullet does), so the figures go to the EBITDA named later in the sentence. | Borderline: the bullet doesn't name its line (like dev case_030), though the meaning is clear |
+| case_016 | `volume_miss` | Attribution | Paired "vs." figures. | Scorer gap A |
+| case_017 | `volume_miss` | Attribution | Paired "vs." figures. | Scorer gap A |
+| case_018 | `same_number_twice` | Attribution | "hours on budget … at a flat $180.00/hr" is tied to direct labor, not the revenue bridge. "Both Atlas direct lines are over by the same $155.6K" names no line. | Scorer gaps C, D |
+| case_019 | `unexplained_miss` | No invented causes | "… is material because of Dune". | Scorer gap B |
+| case_020 | `cost_overrun` | Attribution | "at a flat $180.00/hr" tied to direct labor. | Scorer gap C |
+| case_021 | `offsetting_divisions` | Must-mention | Consolidated revenue not mentioned. | **Genuine miss** |
+| case_022 | `favorable_cost` | Attribution | "at a flat $122.00/hr" tied to direct labor. | Scorer gap C |
+| case_024 | `cost_overrun` | Attribution | "at a flat $128.00/hr" tied to subcontractors. | Scorer gap C |
+| case_025 | `cost_overrun` | Attribution | "at a flat $135.00/hr" tied to subcontractors. | Scorer gap C |
+| case_026 | `rate_win` | No invented causes | "… are material because of Fjord". | Scorer gap B |
+| case_027 | `offsetting_divisions` | Must-mention | Consolidated revenue not mentioned (it gives the consolidated average bill rate and hours, not the revenue variance). | **Genuine miss** |
+| case_029 | `favorable_cost` | No invented causes | "… is material because of Ember". | Scorer gap B |
+| case_030 | `favorable_cost` | No invented causes | "… are material because of Fjord". | Scorer gap B |
+| case_032 | `same_number_twice` | Attribution | "at a flat $148.00/hr" tied to direct labor; "Both Atlas direct lines … $155.3K" names no line. | Scorer gaps C, D |
+| case_033 | `offsetting_divisions` | Must-mention | Consolidated revenue not mentioned. | **Genuine miss** |
+| case_039 | `same_number_twice` | Attribution | "at a flat $174.00/hr" tied to direct labor; "Both Cobalt direct lines … $154.8K" names no line. | Scorer gaps C, D |
+
+Reading every flagged sentence: 4 failures are genuine. In each `offsetting_divisions` case Claude names both offsetting divisions but never states consolidated revenue, which the pass bar requires. case_015 is borderline. The other 18 fail only on scorer gaps; the commentary is correct. Claude made no figure or direction errors and raised no false alarms. Driver-coverage misses that don't affect pass/fail: four costs that moved with volume weren't described in the vocabulary the scorer knows (case_014, case_028, case_038, case_040), and case_015's subcontractor overrun wasn't named as cost mix.
+
+**Scorer gaps found on the held-out set (not fixed: the scorer is frozen).** Per [`FROZEN_SCORER.md`](FROZEN_SCORER.md), these get fixed on the dev set as a new scorer version, and the held-out set is then reported under both versions.
+
+- **A. Paired "vs." figures.** v1.1 maps paired figures ("3.1 pts and 0.4 pts") in order to two lines, but not paired actual-vs-budget figures ("12.1% vs. 10.7% and 9.3% vs. 8.2% of revenue" after "indirect labor and other opex"). 6 cases.
+- **B. "Material because of <division>".** A region variance said to be material "because of Ember" points to another variance in the report, but a division named without a line isn't recognized as one, so it's counted as an invented cause. 6 cases.
+- **C. Bill rate written as "$X/hr".** The revenue-bridge allowance covers "billable hours", "hours were/of …" and "bill rate", but not "hours on budget … at a flat $180.00/hr", so the rate is tied to the cost line. 7 cases.
+- **D. Collective line references.** "Both Atlas direct lines are over by the same $155.6K" means direct labor and subcontractors, but names neither. 3 cases, all also failing on C. Close to the known limit on references.
+- **E. Scope after the figure inside a list.** "(-$126.8K consolidated; -$129.2K in Dune)": the Dune figure is tied to the preceding "consolidated". 1 case, also failing on A.
 
 ## How to test an AI for free
 
