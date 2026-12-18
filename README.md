@@ -143,7 +143,7 @@ python -m fpa_evals --results results/holdout import --cases cases_holdout --fro
 
 ### Held-out Claude run
 
-**claude-holdout-1**, scored with the frozen scorer v1.1 (commit `4d94026`, `scoring.py` hash checked). Full scorecard: [`results/holdout/claude-holdout-1/`](results/holdout/claude-holdout-1/).
+**claude-holdout-1: Claude Opus 5.5** (`claude-opus-5-5`), scored with the frozen scorer v1.1 (commit `4d94026`, `scoring.py` hash checked). Full scorecard: [`results/holdout/claude-holdout-1/`](results/holdout/claude-holdout-1/).
 
 | Measure | `template` | `sloppy` | `claude-holdout-1` |
 |---|---:|---:|---:|
@@ -192,6 +192,8 @@ Reading every flagged sentence: 4 failures are genuine. In each `offsetting_divi
 - **C. Bill rate written as "$X/hr".** The revenue-bridge allowance covers "billable hours", "hours were/of …" and "bill rate", but not "hours on budget … at a flat $180.00/hr", so the rate is tied to the cost line. 7 cases.
 - **D. Collective line references.** "Both Atlas direct lines are over by the same $155.6K" means direct labor and subcontractors, but names neither. 3 cases, all also failing on C. Close to the known limit on references.
 - **E. Scope after the figure inside a list.** "(-$126.8K consolidated; -$129.2K in Dune)": the Dune figure is tied to the preceding "consolidated". 1 case, also failing on A.
+
+**What this means for the scorer.** The v1.1 fixes didn't generalize: they covered the phrasings Claude used on the dev set, and the held-out run used new phrasings for the same ideas (paired figures written as actual vs. budget, bill rate written as "$X/hr"), which the scorer misread again. Patching each new phrasing would only repeat that, so scorer v1.1 stays frozen and the held-out results above stand as reported. The planned v2 stops parsing prose for figures: each response will have to include a structured figures table (scope, line, figure) alongside its bullets, and the scorer will check figures and attribution against that table instead of inferring them from sentences.
 
 ## How to test an AI for free
 
