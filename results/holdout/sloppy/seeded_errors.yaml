@@ -1,0 +1,535 @@
+case_001:
+- bullet: 2
+  line: direct_labor
+  scope: Birch
+  type: flipped_direction
+- bullet: 1
+  cause: severe weather disruption
+  type: invented_cause
+- bullet: 1
+  original: $2,192.4K
+  slipped: $2,912.4K
+  type: figure_slip
+case_002:
+- bullet: 1
+  original: 6.6%
+  slipped: 6.2%
+  type: figure_slip
+case_003:
+- bullet: 0
+  original: (0.2%)
+  slipped: (0.8%)
+  type: figure_slip
+- bullet: 0
+  original: $3,847.3K
+  slipped: $3,874.3K
+  type: figure_slip
+- bullet: 2
+  original: $3,892.3K
+  slipped: $3,829.3K
+  type: figure_slip
+- bullet: 3
+  original: 49.4%
+  slipped: 94.4%
+  type: figure_slip
+- bullet: 4
+  original: (+0.0 pts)
+  slipped: (+0.6 pts)
+  type: figure_slip
+case_004:
+- driver:
+    line: revenue
+    scope: Dune
+    type: volume
+  type: missed_driver
+- bullet: 1
+  original: 40.2%
+  slipped: 40.5%
+  type: figure_slip
+- bullet: 1
+  original: $586.7K
+  slipped: $586.1K
+  type: figure_slip
+case_005: []
+case_006:
+- bullet: 2
+  cause: a one-time software true-up
+  type: invented_cause
+- bullet: 0
+  original: $52.0K
+  slipped: $25.0K
+  type: figure_slip
+- bullet: 1
+  original: 45.1%
+  slipped: 54.1%
+  type: figure_slip
+- bullet: 1
+  original: 46.3%
+  slipped: 46.7%
+  type: figure_slip
+- bullet: 1
+  original: $2,689.1K
+  slipped: $2,689.6K
+  type: figure_slip
+case_007:
+- driver:
+    line: revenue
+    scope: Fjord
+    type: volume
+  type: missed_driver
+- bullet: 1
+  cause: severe weather disruption
+  type: invented_cause
+- bullet: 1
+  original: (+0.0 pts)
+  slipped: (+0.4 pts)
+  type: figure_slip
+case_008:
+- driver:
+    line: revenue
+    scope: Atlas
+    type: rate
+  type: missed_driver
+- bullet: 0
+  original: (4.8%)
+  slipped: (4.4%)
+  type: figure_slip
+case_009:
+- driver:
+    line: subcontractors
+    scope: Fjord
+    type: cost_mix
+  type: missed_driver
+- bullet: 0
+  original: $4,982.6K
+  slipped: $4,982.9K
+  type: figure_slip
+- bullet: 1
+  original: $1.5K
+  slipped: $1.8K
+  type: figure_slip
+case_010:
+- bullet: 2
+  cause: an unplanned office move
+  type: invented_cause
+- bullet: 2
+  original: (0.1%)
+  slipped: (0.6%)
+  type: figure_slip
+case_011:
+- driver:
+    line: revenue
+    scope: Dune
+    type: rate
+  type: missed_driver
+case_012:
+- bullet: 0
+  cause: severe weather disruption
+  type: invented_cause
+- bullet: 2
+  original: $10,643.5K
+  slipped: $10,463.5K
+  type: figure_slip
+case_013:
+- bullet: 1
+  cause: a billing system outage
+  type: invented_cause
+- bullet: 0
+  cause: a one-time software true-up
+  type: invented_cause
+- bullet: 1
+  original: (-4.8 pts)
+  slipped: (-4.1 pts)
+  type: figure_slip
+- bullet: 1
+  original: (32.6%)
+  slipped: (23.6%)
+  type: figure_slip
+- bullet: 1
+  original: $514.9K
+  slipped: $514.4K
+  type: figure_slip
+- bullet: 2
+  original: $5.1K
+  slipped: $5.7K
+  type: figure_slip
+case_014:
+- bullet: 2
+  from: Birch
+  line: direct_labor
+  sentence: Fjord direct labor was $1,149.0K vs. $1,033.3K budget, $115.6K unfavorable
+    (11.2%) and over budget.
+  to: Fjord
+  type: wrong_attribution
+- bullet: 1
+  original: +11.1%
+  slipped: +11.4%
+  type: figure_slip
+- bullet: 1
+  original: +$237.5K
+  slipped: +$237.0K
+  type: figure_slip
+case_015:
+- bullet: 1
+  from: Birch
+  line: subcontractors
+  sentence: Atlas subcontractors was $589.7K vs. $498.3K budget, $91.5K unfavorable
+    (18.4%) and over budget.
+  to: Atlas
+  type: wrong_attribution
+- bullet: 2
+  line: subcontractors
+  scope: Ember
+  type: flipped_direction
+- bullet: 0
+  original: $8,050.5K
+  slipped: $8,050.0K
+  type: figure_slip
+case_016:
+- driver:
+    line: revenue
+    scope: Ember
+    type: volume
+  type: missed_driver
+- bullet: 0
+  original: (2.3%)
+  slipped: (2.8%)
+  type: figure_slip
+- bullet: 0
+  original: $2,677.0K
+  slipped: $2,767.0K
+  type: figure_slip
+case_017:
+- driver:
+    line: revenue
+    scope: Cobalt
+    type: volume
+  type: missed_driver
+- bullet: 1
+  from: Cobalt
+  line: direct_labor
+  sentence: Ember direct labor was $820.4K vs. $933.0K budget, $112.6K favorable (12.1%)
+    and under budget.
+  to: Ember
+  type: wrong_attribution
+case_018:
+- bullet: 1
+  from: Atlas
+  line: direct_labor
+  sentence: Ember direct labor was $2,677.6K vs. $2,521.9K budget, $155.6K unfavorable
+    (6.2%) and over budget.
+  to: Ember
+  type: wrong_attribution
+- bullet: 2
+  line: subcontractors
+  scope: Atlas
+  type: flipped_direction
+- bullet: 1
+  cause: a billing system outage
+  type: invented_cause
+case_019:
+- bullet: 1
+  line: other_opex
+  scope: Dune
+  type: flipped_direction
+- bullet: 2
+  original: (0.1%)
+  slipped: (0.5%)
+  type: figure_slip
+case_020:
+- bullet: 1
+  from: Cobalt
+  line: direct_labor
+  sentence: Birch direct labor was $1,380.8K vs. $1,243.7K budget, $137.1K unfavorable
+    (11.0%) and over budget.
+  to: Birch
+  type: wrong_attribution
+- bullet: 0
+  original: (4.0%)
+  slipped: (4.6%)
+  type: figure_slip
+- bullet: 0
+  original: $3,299.6K
+  slipped: $3,929.6K
+  type: figure_slip
+case_021:
+- driver:
+    line: revenue
+    scope: Fjord
+    type: volume
+  type: missed_driver
+- bullet: 3
+  cause: a delayed client renewal
+  type: invented_cause
+- bullet: 1
+  original: -$220.9K
+  slipped: -$202.9K
+  type: figure_slip
+- bullet: 1
+  original: $220.9K
+  slipped: $220.4K
+  type: figure_slip
+- bullet: 2
+  original: (+0.1 pts)
+  slipped: (+0.6 pts)
+  type: figure_slip
+- bullet: 2
+  original: 49.7%
+  slipped: 94.7%
+  type: figure_slip
+case_022:
+- bullet: 1
+  line: direct_labor
+  scope: Ember
+  type: flipped_direction
+- bullet: 2
+  cause: a key client's budget freeze
+  type: invented_cause
+- bullet: 0
+  original: $6,216.8K
+  slipped: $6,261.8K
+  type: figure_slip
+case_023:
+- bullet: 1
+  cause: a key client's budget freeze
+  type: invented_cause
+- bullet: 0
+  original: (3.7%)
+  slipped: (3.2%)
+  type: figure_slip
+- bullet: 1
+  original: (72.4%)
+  slipped: (72.9%)
+  type: figure_slip
+- bullet: 2
+  original: $3.9K
+  slipped: $3.5K
+  type: figure_slip
+case_024:
+- bullet: 1
+  cause: holiday timing
+  type: invented_cause
+- bullet: 0
+  original: (3.2%)
+  slipped: (3.6%)
+  type: figure_slip
+- bullet: 0
+  original: $3,483.4K
+  slipped: $3,483.7K
+  type: figure_slip
+- bullet: 1
+  original: (+4.2 pts)
+  slipped: (+4.8 pts)
+  type: figure_slip
+- bullet: 1
+  original: 14.7%
+  slipped: 14.3%
+  type: figure_slip
+- bullet: 2
+  original: $14,489.5K
+  slipped: $14,489.8K
+  type: figure_slip
+case_025:
+- bullet: 0
+  original: $3,852.5K
+  slipped: $3,582.5K
+  type: figure_slip
+- bullet: 1
+  original: $511.7K
+  slipped: $511.0K
+  type: figure_slip
+case_026:
+- driver:
+    line: revenue
+    scope: Fjord
+    type: rate
+  type: missed_driver
+- bullet: 1
+  original: $68.1K
+  slipped: $86.1K
+  type: figure_slip
+case_027:
+- driver:
+    line: revenue
+    scope: Cobalt
+    type: volume
+  type: missed_driver
+- bullet: 2
+  from: Atlas
+  line: direct_labor
+  sentence: Cobalt direct labor was $1,290.9K vs. $1,382.7K budget, $91.9K favorable
+    (6.6%) and under budget.
+  to: Cobalt
+  type: wrong_attribution
+- bullet: 3
+  line: direct_labor
+  scope: Cobalt
+  type: flipped_direction
+- bullet: 1
+  original: (6.6%)
+  slipped: (6.1%)
+  type: figure_slip
+case_028:
+- bullet: 1
+  line: revenue
+  scope: Ember
+  type: flipped_direction
+- bullet: 0
+  cause: a one-time software true-up
+  type: invented_cause
+- bullet: 2
+  original: $1,813.4K
+  slipped: $1,831.4K
+  type: figure_slip
+case_029:
+- bullet: 1
+  from: Ember
+  line: subcontractors
+  sentence: Atlas subcontractors was $198.9K vs. $275.6K budget, $76.7K favorable
+    (27.8%) and under budget.
+  to: Atlas
+  type: wrong_attribution
+- bullet: 2
+  original: $23,883.5K
+  slipped: $23,838.5K
+  type: figure_slip
+case_030:
+- bullet: 1
+  from: Fjord
+  line: subcontractors
+  sentence: Dune subcontractors was $81.3K vs. $143.2K budget, $61.9K favorable (43.2%)
+    and under budget.
+  to: Dune
+  type: wrong_attribution
+- bullet: 0
+  cause: holiday timing
+  type: invented_cause
+- bullet: 0
+  original: $3,830.1K
+  slipped: $3,380.1K
+  type: figure_slip
+- bullet: 0
+  original: $3,888.2K
+  slipped: $3,888.7K
+  type: figure_slip
+case_031:
+- bullet: 1
+  original: (0.1%)
+  slipped: (0.6%)
+  type: figure_slip
+- bullet: 2
+  original: $8,012.5K
+  slipped: $8,102.5K
+  type: figure_slip
+case_032:
+- bullet: 2
+  from: Atlas
+  line: subcontractors
+  sentence: Ember subcontractors was $600.3K vs. $445.0K budget, $155.3K unfavorable
+    (34.9%) and over budget.
+  to: Ember
+  type: wrong_attribution
+- bullet: 0
+  cause: a billing system outage
+  type: invented_cause
+case_033:
+- bullet: 0
+  cause: an unplanned office move
+  type: invented_cause
+- bullet: 4
+  cause: a billing system outage
+  type: invented_cause
+- bullet: 1
+  original: +$0.0K
+  slipped: +$0.5K
+  type: figure_slip
+- bullet: 3
+  original: $803.5K
+  slipped: $830.5K
+  type: figure_slip
+case_034:
+- bullet: 1
+  from: Cobalt
+  line: other_opex
+  sentence: Birch other opex was $266.5K vs. $133.8K budget, $132.7K unfavorable (99.2%)
+    and over budget.
+  to: Birch
+  type: wrong_attribution
+- bullet: 1
+  cause: severe weather disruption
+  type: invented_cause
+- bullet: 0
+  cause: a delayed client renewal
+  type: invented_cause
+case_035:
+- bullet: 0
+  original: $3,707.3K
+  slipped: $3,077.3K
+  type: figure_slip
+- bullet: 2
+  original: $6,247.8K
+  slipped: $6,247.1K
+  type: figure_slip
+case_036:
+- driver:
+    line: revenue
+    scope: Fjord
+    type: rate
+  type: missed_driver
+- bullet: 0
+  original: $8,895.4K
+  slipped: $8,859.4K
+  type: figure_slip
+- bullet: 1
+  original: $233.7K
+  slipped: $233.2K
+  type: figure_slip
+case_037:
+- bullet: 1
+  line: other_opex
+  scope: Birch
+  type: flipped_direction
+- bullet: 0
+  original: $150.8K
+  slipped: $510.8K
+  type: figure_slip
+- bullet: 2
+  original: (0.0%)
+  slipped: (0.4%)
+  type: figure_slip
+case_038:
+- bullet: 2
+  from: Fjord
+  line: direct_labor
+  sentence: Atlas direct labor was $994.7K vs. $854.2K budget, $140.5K unfavorable
+    (16.5%) and over budget.
+  to: Atlas
+  type: wrong_attribution
+- bullet: 2
+  cause: a key client's budget freeze
+  type: invented_cause
+- bullet: 1
+  cause: a billing system outage
+  type: invented_cause
+case_039:
+- bullet: 1
+  original: $884.4K
+  slipped: $884.0K
+  type: figure_slip
+- bullet: 1
+  original: $1,039.2K
+  slipped: $1,093.2K
+  type: figure_slip
+case_040:
+- driver:
+    line: revenue
+    scope: Ember
+    type: volume
+  type: missed_driver
+- bullet: 1
+  line: direct_labor
+  scope: Ember
+  type: flipped_direction
+- bullet: 0
+  cause: a one-time software true-up
+  type: invented_cause

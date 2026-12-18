@@ -6,6 +6,9 @@
     compare RUN_A RUN_B           side-by-side changes between two runs
     export --out DIR              write prompts only (no answer keys) outside the repo
     import --from DIR --name NAME read response.md files into runs/NAME/ and score them
+
+generate, run, score, export and import also take their own --cases DIR, e.g. to work on the
+held-out set: python -m fpa_evals score --cases cases_holdout --run holdout-template
 """
 from __future__ import annotations
 
@@ -19,7 +22,14 @@ from . import runs
 
 
 def _paths(args) -> tuple[Path, Path, Path]:
-    return Path(args.cases), Path(args.runs), Path(args.results)
+    cases = getattr(args, "cmd_cases", None) or args.cases
+    return Path(cases), Path(args.runs), Path(args.results)
+
+
+def _cases_option(parser: argparse.ArgumentParser) -> None:
+    """Per-command --cases; overrides the global one when given."""
+    parser.add_argument("--cases", dest="cmd_cases", default=None,
+                        help="cases folder for this command (e.g. cases_holdout)")
 
 
 def _score_and_save(name: str, args, out: str | None) -> dict:
@@ -40,15 +50,18 @@ def main(argv: list[str] | None = None) -> int:
 
     g = sub.add_parser("generate", help="create the test cases")
     g.add_argument("--seed", type=int, default=C.DEFAULT_SEED)
+    _cases_option(g)
 
     r = sub.add_parser("run", help="run a built-in baseline")
     r.add_argument("--model", required=True, choices=runs.BASELINES)
     r.add_argument("--name", help="run name (default: the model name)")
+    _cases_option(r)
 
     s = sub.add_parser("score", help="score a run and save its scorecard")
     s.add_argument("--run", required=True)
     s.add_argument("--out", help="output folder (default: results/<run>)")
     s.add_argument("--max-failures", type=int, default=25, help="failures to print (all are saved)")
+    _cases_option(s)
 
     c = sub.add_parser("compare", help="compare two runs")
     c.add_argument("run_a")
@@ -56,11 +69,13 @@ def main(argv: list[str] | None = None) -> int:
 
     e = sub.add_parser("export", help="export prompts only, outside the repo")
     e.add_argument("--out", required=True)
+    _cases_option(e)
 
     i = sub.add_parser("import", help="import and score external responses")
     i.add_argument("--from", dest="src", required=True)
     i.add_argument("--name", required=True)
     i.add_argument("--max-failures", type=int, default=25)
+    _cases_option(i)
 
     args = p.parse_args(argv)
     cases_dir, runs_dir, _ = _paths(args)

@@ -116,6 +116,31 @@ Claude passes 4 cases the template fails: the [confirm] and offset cases it can 
 
 Reading every flagged sentence, the commentary is correct except case_030, which is genuinely ambiguous. The other failures are scorer gaps, fixed in v1.1 above. Claude made no direction errors, invented no causes and raised no false alarms. It flagged every unexplained miss and every unexplained volume swing with [confirm].
 
+## Held-out set
+
+Scorer v1.1 was tuned on what Claude run 1 exposed in the dev set (`cases/`, seed 2026), so a dev-set score is no longer a clean measure. `cases_holdout/` holds 40 new cases from the same 9 scenario templates with seed 2. The scorer is frozen for it at commit `4d94026`: see [`FROZEN_SCORER.md`](FROZEN_SCORER.md), which also records a hash of `scoring.py` that a test checks.
+
+Baselines on the held-out set (scorecards under [`results/holdout/`](results/holdout/)):
+
+| Measure | `template` | `sloppy` |
+|---|---:|---:|
+| **Pass rate** | **77.5%** (31/40) | **2.5%** (1/40) |
+| Figure accuracy | 100.0% | 89.1% |
+| Attribution | 100.0% | 87.7% |
+| Direction | 100.0% | 84.7% |
+| Driver coverage | 79.2% | 42.5% |
+| No invented causes | 100.0% | 55.0% |
+| No false alarms | 100.0% | 100.0% |
+
+The template fails the same 9 blind-spot cases as on the dev set (5 `unexplained_miss`, 4 `offsetting_divisions`), each only on the must-mention gate. Sloppy has 118 seeded errors here (64 figure slips, 22 invented causes, 12 missed drivers, 11 wrong attributions, 9 flipped directions).
+
+To run an AI on it, use the same steps as below with `--cases cases_holdout`:
+
+```bash
+python -m fpa_evals export --cases cases_holdout --out ~/Desktop/Github/fpa-ai-evals-holdout-run
+python -m fpa_evals import --cases cases_holdout --from ~/Desktop/Github/fpa-ai-evals-holdout-run --name holdout-claude-run-1
+```
+
 ## How to test an AI for free
 
 No API keys and no paid services. The harness makes no network calls. You run the AI by hand in a separate Claude Code session.
