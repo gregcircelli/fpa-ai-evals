@@ -1,0 +1,544 @@
+case_001:
+- bullet: 1
+  line: other_opex
+  scope: Ember
+  type: flipped_direction
+- bullet: 1
+  cause: severe weather disruption
+  type: invented_cause
+- bullet: 2
+  original: $29,777.7K
+  slipped: $29,777.0K
+  type: figure_slip
+case_002:
+- bullet: 1
+  original: +0.0%
+  slipped: +0.6%
+  type: figure_slip
+case_003:
+- bullet: 0
+  original: (2.6%)
+  slipped: (2.0%)
+  type: figure_slip
+case_004:
+- driver:
+    line: direct_labor
+    scope: Dune
+    type: cost_mix
+  type: missed_driver
+- bullet: 1
+  original: $12,125.2K
+  slipped: $12,125.5K
+  type: figure_slip
+case_005: []
+case_006:
+- bullet: 2
+  cause: a one-time software true-up
+  type: invented_cause
+- bullet: 0
+  original: $126.1K
+  slipped: $216.1K
+  type: figure_slip
+- bullet: 1
+  original: +0.0%
+  slipped: +0.6%
+  type: figure_slip
+- bullet: 1
+  original: $2,351.2K
+  slipped: $2,351.5K
+  type: figure_slip
+- bullet: 2
+  original: $12,987.4K
+  slipped: $21,987.4K
+  type: figure_slip
+case_007:
+- driver:
+    line: revenue
+    scope: Fjord
+    type: volume
+  type: missed_driver
+- bullet: 1
+  cause: severe weather disruption
+  type: invented_cause
+- bullet: 1
+  original: (+0.1 pts)
+  slipped: (+0.6 pts)
+  type: figure_slip
+- bullet: 1
+  original: $1,758.7K
+  slipped: $1,785.7K
+  type: figure_slip
+case_008:
+- driver:
+    line: revenue
+    scope: Fjord
+    type: rate
+  type: missed_driver
+- bullet: 0
+  original: (2.2%)
+  slipped: (2.7%)
+  type: figure_slip
+- bullet: 0
+  original: $4,030.8K
+  slipped: $4,003.8K
+  type: figure_slip
+case_009:
+- driver:
+    line: subcontractors
+    scope: Dune
+    type: cost_mix
+  type: missed_driver
+- bullet: 0
+  original: $6,571.4K
+  slipped: $6,571.7K
+  type: figure_slip
+- bullet: 1
+  original: $5.0K
+  slipped: $5.5K
+  type: figure_slip
+case_010:
+- bullet: 1
+  from: Fjord
+  line: subcontractors
+  sentence: Cobalt subcontractors was $305.5K vs. $424.9K budget, $119.5K favorable
+    (28.1%) and under budget.
+  to: Cobalt
+  type: wrong_attribution
+- bullet: 2
+  original: $2.8K
+  slipped: $2.1K
+  type: figure_slip
+- bullet: 2
+  original: $26,682.2K
+  slipped: $26,862.2K
+  type: figure_slip
+case_011:
+- driver:
+    line: revenue
+    scope: Ember
+    type: volume
+  type: missed_driver
+- bullet: 1
+  from: Ember
+  line: direct_labor
+  sentence: Atlas direct labor was $858.2K vs. $698.7K budget, $159.5K unfavorable
+    (22.8%) and over budget.
+  to: Atlas
+  type: wrong_attribution
+- bullet: 0
+  cause: holiday timing
+  type: invented_cause
+case_012:
+- bullet: 2
+  from: Ember
+  line: direct_labor
+  sentence: Birch direct labor was $1,144.2K vs. $1,319.4K budget, $175.1K favorable
+    (13.3%) and under budget.
+  to: Birch
+  type: wrong_attribution
+- bullet: 3
+  original: (+0.0 pts)
+  slipped: (+0.6 pts)
+  type: figure_slip
+case_013:
+- bullet: 1
+  cause: a billing system outage
+  type: invented_cause
+- bullet: 0
+  cause: a one-time software true-up
+  type: invented_cause
+- bullet: 1
+  original: (+4.9 pts)
+  slipped: (+4.2 pts)
+  type: figure_slip
+- bullet: 1
+  original: (12.0%)
+  slipped: (21.0%)
+  type: figure_slip
+- bullet: 1
+  original: $1,080.8K
+  slipped: $1,080.3K
+  type: figure_slip
+- bullet: 2
+  original: 9.1%
+  slipped: 9.6%
+  type: figure_slip
+- bullet: 2
+  original: $373.2K
+  slipped: $733.2K
+  type: figure_slip
+case_014:
+- bullet: 2
+  from: Ember
+  line: direct_labor
+  sentence: Fjord direct labor was $2,795.0K vs. $2,934.0K budget, $139.0K favorable
+    (4.7%) and under budget.
+  to: Fjord
+  type: wrong_attribution
+- bullet: 1
+  original: -5.0%
+  slipped: -5.4%
+  type: figure_slip
+- bullet: 1
+  original: -$328.7K
+  slipped: -$328.1K
+  type: figure_slip
+case_015:
+- bullet: 4
+  from: Birch
+  line: direct_labor
+  sentence: Cobalt direct labor was $1,168.5K vs. $1,249.8K budget, $81.3K favorable
+    (6.5%) and under budget.
+  to: Cobalt
+  type: wrong_attribution
+- bullet: 0
+  cause: a one-time software true-up
+  type: invented_cause
+- bullet: 2
+  cause: a key client's budget freeze
+  type: invented_cause
+- bullet: 1
+  original: $1,810.2K
+  slipped: $1,801.2K
+  type: figure_slip
+- bullet: 2
+  original: -6.4%
+  slipped: -6.0%
+  type: figure_slip
+case_016:
+- driver:
+    line: revenue
+    scope: Cobalt
+    type: rate
+  type: missed_driver
+- bullet: 0
+  original: (3.1%)
+  slipped: (3.6%)
+  type: figure_slip
+- bullet: 0
+  original: $2,886.9K
+  slipped: $2,868.9K
+  type: figure_slip
+case_017:
+- driver:
+    line: direct_labor
+    scope: Fjord
+    type: cost_mix
+  type: missed_driver
+- bullet: 0
+  original: $163.5K
+  slipped: $163.1K
+  type: figure_slip
+case_018:
+- bullet: 1
+  from: Fjord
+  line: indirect_labor
+  sentence: Dune indirect labor was $288.4K vs. $213.0K budget, $75.4K unfavorable
+    (35.4%) and over budget.
+  to: Dune
+  type: wrong_attribution
+- bullet: 1
+  cause: a billing system outage
+  type: invented_cause
+- bullet: 2
+  original: $13,476.6K
+  slipped: $13,476.1K
+  type: figure_slip
+case_019:
+- bullet: 1
+  line: revenue
+  scope: Birch
+  type: flipped_direction
+- bullet: 2
+  original: (-0.1 pts)
+  slipped: (-0.6 pts)
+  type: figure_slip
+case_020:
+- bullet: 2
+  from: Fjord
+  line: direct_labor
+  sentence: Cobalt direct labor was $2,322.0K vs. $2,445.4K budget, $123.4K favorable
+    (5.0%) and under budget.
+  to: Cobalt
+  type: wrong_attribution
+- bullet: 1
+  line: revenue
+  scope: Fjord
+  type: flipped_direction
+- bullet: 0
+  original: (2.1%)
+  slipped: (2.7%)
+  type: figure_slip
+- bullet: 0
+  original: $6,822.4K
+  slipped: $6,282.4K
+  type: figure_slip
+case_021:
+- bullet: 1
+  cause: a delayed client renewal
+  type: invented_cause
+- bullet: 1
+  original: (11.9%)
+  slipped: (11.5%)
+  type: figure_slip
+- bullet: 1
+  original: $551.5K
+  slipped: $515.5K
+  type: figure_slip
+case_022:
+- bullet: 2
+  cause: a key client's budget freeze
+  type: invented_cause
+- bullet: 0
+  original: $3,059.9K
+  slipped: $3,095.9K
+  type: figure_slip
+case_023:
+- bullet: 1
+  cause: a key client's budget freeze
+  type: invented_cause
+- bullet: 0
+  original: (3.6%)
+  slipped: (3.1%)
+  type: figure_slip
+- bullet: 1
+  original: (49.3%)
+  slipped: (49.8%)
+  type: figure_slip
+- bullet: 2
+  original: $5.7K
+  slipped: $5.3K
+  type: figure_slip
+case_024:
+- bullet: 1
+  cause: holiday timing
+  type: invented_cause
+- bullet: 0
+  original: (6.0%)
+  slipped: (6.4%)
+  type: figure_slip
+- bullet: 0
+  original: $3,195.0K
+  slipped: $3,195.3K
+  type: figure_slip
+- bullet: 1
+  original: (+5.5 pts)
+  slipped: (+5.1 pts)
+  type: figure_slip
+- bullet: 1
+  original: 49.3%
+  slipped: 49.9%
+  type: figure_slip
+- bullet: 2
+  original: (16.8%)
+  slipped: (16.1%)
+  type: figure_slip
+- bullet: 2
+  original: $581.9K
+  slipped: $851.9K
+  type: figure_slip
+case_025:
+- bullet: 0
+  original: $7,437.4K
+  slipped: $7,347.4K
+  type: figure_slip
+- bullet: 1
+  original: $5,660.2K
+  slipped: $5,660.5K
+  type: figure_slip
+case_026:
+- driver:
+    line: direct_labor
+    scope: Birch
+    type: cost_mix
+  type: missed_driver
+- bullet: 1
+  original: 13.3%
+  slipped: 31.3%
+  type: figure_slip
+case_027:
+- driver:
+    line: direct_labor
+    scope: Birch
+    type: cost_mix
+  type: missed_driver
+case_028:
+- bullet: 1
+  line: other_opex
+  scope: Birch
+  type: flipped_direction
+- bullet: 0
+  cause: a one-time software true-up
+  type: invented_cause
+case_029:
+- bullet: 0
+  original: (0.0%)
+  slipped: (0.6%)
+  type: figure_slip
+- bullet: 1
+  original: $24,567.0K
+  slipped: $24,567.4K
+  type: figure_slip
+case_030:
+- bullet: 2
+  from: Dune
+  line: direct_labor
+  sentence: Fjord direct labor was $2,131.9K vs. $2,259.8K budget, $127.9K favorable
+    (5.7%) and under budget.
+  to: Fjord
+  type: wrong_attribution
+- bullet: 1
+  line: revenue
+  scope: Dune
+  type: flipped_direction
+- bullet: 0
+  cause: holiday timing
+  type: invented_cause
+- bullet: 0
+  original: $7,510.9K
+  slipped: $7,150.9K
+  type: figure_slip
+- bullet: 0
+  original: $7,375.7K
+  slipped: $7,357.7K
+  type: figure_slip
+case_031:
+- driver:
+    line: subcontractors
+    scope: Birch
+    type: cost_mix
+  type: missed_driver
+- bullet: 1
+  original: $15.6K
+  slipped: $15.1K
+  type: figure_slip
+case_032:
+- bullet: 1
+  original: $19,196.0K
+  slipped: $19,196.4K
+  type: figure_slip
+case_033:
+- bullet: 0
+  cause: an unplanned office move
+  type: invented_cause
+- bullet: 2
+  cause: a billing system outage
+  type: invented_cause
+- bullet: 1
+  original: $19,025.6K
+  slipped: $19,025.0K
+  type: figure_slip
+case_034:
+- driver:
+    line: subcontractors
+    scope: Cobalt
+    type: cost_mix
+  type: missed_driver
+- bullet: 0
+  original: (2.8%)
+  slipped: (2.4%)
+  type: figure_slip
+- bullet: 0
+  original: $6,034.4K
+  slipped: $6,034.9K
+  type: figure_slip
+- bullet: 1
+  original: $22,534.9K
+  slipped: $22,354.9K
+  type: figure_slip
+case_035:
+- bullet: 0
+  original: $4,067.4K
+  slipped: $4,607.4K
+  type: figure_slip
+- bullet: 1
+  original: $1,907.5K
+  slipped: $1,907.8K
+  type: figure_slip
+- bullet: 2
+  original: -$250.0K
+  slipped: -$205.0K
+  type: figure_slip
+- bullet: 3
+  original: (5.9%)
+  slipped: (5.4%)
+  type: figure_slip
+- bullet: 3
+  original: $1,818.3K
+  slipped: $1,818.7K
+  type: figure_slip
+- bullet: 4
+  original: $113.2K
+  slipped: $131.2K
+  type: figure_slip
+case_036:
+- driver:
+    line: subcontractors
+    scope: Dune
+    type: cost_mix
+  type: missed_driver
+- bullet: 0
+  original: $3,332.7K
+  slipped: $3,323.7K
+  type: figure_slip
+- bullet: 1
+  original: (+7.8 pts)
+  slipped: (+7.4 pts)
+  type: figure_slip
+case_037:
+- bullet: 1
+  line: revenue
+  scope: Fjord
+  type: flipped_direction
+- bullet: 0
+  cause: a one-time software true-up
+  type: invented_cause
+- bullet: 2
+  original: +$238.2K
+  slipped: +$238.6K
+  type: figure_slip
+- bullet: 3
+  original: $124.9K
+  slipped: $124.4K
+  type: figure_slip
+- bullet: 4
+  original: 48.6%
+  slipped: 48.9%
+  type: figure_slip
+case_038:
+- bullet: 1
+  from: Dune
+  line: indirect_labor
+  sentence: Fjord indirect labor was $295.7K vs. $221.6K budget, $74.1K unfavorable
+    (33.4%) and over budget.
+  to: Fjord
+  type: wrong_attribution
+- bullet: 2
+  cause: a key client's budget freeze
+  type: invented_cause
+- bullet: 1
+  cause: a billing system outage
+  type: invented_cause
+case_039:
+- bullet: 1
+  original: $1,452.7K
+  slipped: $1,452.3K
+  type: figure_slip
+- bullet: 1
+  original: $1,290.3K
+  slipped: $1,209.3K
+  type: figure_slip
+case_040:
+- driver:
+    line: revenue
+    scope: Fjord
+    type: volume
+  type: missed_driver
+- bullet: 1
+  line: revenue
+  scope: Birch
+  type: flipped_direction
+- bullet: 0
+  original: $5,371.9K
+  slipped: $5,317.9K
+  type: figure_slip

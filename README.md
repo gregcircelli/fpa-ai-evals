@@ -1,0 +1,141 @@
+# fpa-ai-evals
+
+A free, deterministic test harness that measures whether AI-written variance commentary can be trusted.
+
+## The problem
+
+AI can draft month-end variance commentary in seconds. But in finance a wrong number, a figure pinned on the wrong division, or a confidently invented reason is worse than no draft at all, because it reads as finished and goes to the CFO. So the useful question isn't "can AI write commentary?" It's "how do you know when it's safe to rely on?"
+
+This repo answers that the way you'd test any control: build cases where the right answer is known, run the model, score the output against an answer key, and keep the scorecard. It's about *measuring* AI in finance, not just using it.
+
+## What the harness does
+
+1. **Generates 40 synthetic months** for a made-up services company: six divisions (Atlas, Birch, Cobalt in North; Dune, Ember, Fjord in South), with revenue, direct labor, subcontractors, indirect labor and other opex, gross margin and EBITDA, and billable hours and bill rate so the revenue variance splits into volume and rate. Each month is built from a **scenario template** that plants a known driver or trap:
+
+   | Template | What's planted | What correct commentary does |
+   |---|---|---|
+   | `volume_miss` | Hours down, rate flat | Names volume as the driver |
+   | `rate_win` | Rate up, hours flat | Names rate as the driver |
+   | `cost_overrun` | A variable cost line's % of revenue rises | Calls it a cost mix / efficiency issue, not volume |
+   | `cost_with_volume` | A cost line over budget in $ but flat as a % of revenue | Says it moved in line with volume. **Not** a problem |
+   | `offsetting_divisions` | Consolidated flat; one division up, another down | Names the offset and both divisions |
+   | `favorable_cost` | A cost line under budget | Gets the direction right (trap for sign errors) |
+   | `same_number_twice` | Two lines or divisions with an identical variance | Attributes each correctly (trap for attribution) |
+   | `noise_only` | Nothing over threshold | Says there are no material drivers. Doesn't invent one |
+   | `unexplained_miss` | A fixed-cost overrun with no driver in the data | Flags it `[confirm with division lead]` instead of guessing |
+
+   Each case writes `prompt.md` (the variance report plus fixed instructions: 3–6 bullets, lead with EBITDA, only use figures from the report, mark unsupported causes `[confirm]`) and `answer_key.yaml` (planted drivers, must-mention items, items that must not be called problems, the right direction for each material item, and every allowed figure by scope and line). A model never sees the answer key. Materiality: a variance is material only if it's at least $50.0K **and** at least 2.0% of budget.
+
+2. **Gets commentary from a "model"**: the built-in `template` or `sloppy` baselines, or `external` responses written outside the harness (by hand or by an AI).
+
+3. **Scores every response on six measures**, each 0–100%, with no AI in the grading loop:
+
+   | # | Measure | Rule |
+   |---|---|---|
+   | 1 | **Figure accuracy** | Every $ and % figure in the text matches a figure in the report, within the rounding the text implies. Parses $K/$M, signs, parentheses and "pts". |
+   | 2 | **Attribution** | Each correct figure sits in the same sentence or bullet as the scope (division, region, consolidated) and line it belongs to. A right number in the wrong place fails here even though it passes #1. |
+   | 3 | **Direction** | Favorable/unfavorable and over/under wording matches the key for every material item mentioned. |
+   | 4 | **Driver coverage** | Each planted driver is named correctly: volume vs. rate vs. cost mix vs. moves-with-volume vs. offset vs. no-material-drivers vs. `[confirm]`. |
+   | 5 | **No invented causes** | Every causal phrase ("due to," "driven by," "because," "as a result of," ...) points to a driver in the key, points to another variance in the report, or carries `[confirm]`. |
+   | 6 | **No false alarms** | Items the key says are fine (a cost moving with volume, a favorable cost, noise under threshold) aren't described as problems. |
+
+4. **The pass bar.** A response **passes** only if figure accuracy, attribution and direction are all 100% *and* nothing was invented. That's the bar for "safe to send to a CFO": every number right, in the right place, pointing the right way, with no made-up reasons. Driver coverage and false alarms are reported but don't decide pass/fail. They measure how *useful* a draft is, not whether it's safe.
+
+5. **Reports a scorecard**: averages by measure, pass rate, results by scenario template (weakest first, so you can see where a model breaks), and a failure list with the case, the measure, the offending sentence and why it failed. Saved as Markdown and Excel (Summary, By scenario, Failures, All responses) under `results/<run>/`. `compare` shows two runs side by side.
+
+### Scoring rules and their known limits
+
+Every rule is plain regex and bookkeeping in [`src/fpa_evals/scoring.py`](src/fpa_evals/scoring.py), one function per measure, each with a docstring stating its rule and limits. Same input, same scorecard, every time.
+
+- **Figure accuracy.** A figure matches if its magnitude is within half a unit of its last written digit of any figure in the report with the same unit ($, % or pts). So "$187.4K" is checked to ±$50 and "$0.19M" to ±$5K. "%" and "pts" are different units: a 2.5-pt change written as "2.5%" fails. *Limits:* signs aren't checked here (direction judges direction from words), so "-$120K" and "$120K" both match. A wrong figure that happens to equal some other figure in the report passes (attribution may still catch it). Numbers with no $, % or pts, like hours, aren't checked.
+- **Attribution.** Each figure is tied to the nearest preceding scope and line named in its sentence, else the next one in the sentence, else the first one in its bullet. Unscoped figures default to consolidated. "% of revenue" and "in line with revenue" don't count as naming the revenue line. Figures shared by two places (the `same_number_twice` trap) pass if attributed to either. *Limits:* can't follow pronouns or references across sentences ("it", "the division"). A bullet that never names a line fails.
+- **Direction.** Phrases like "favorable", "unfavorable", "behind plan", "over budget" and "below budget" are tied to an item the same way and checked against the key for material items. *Limits:* "up", "down", "higher" and "lower" aren't judged (they often describe a ratio rather than the variance). Negations ("not unfavorable") aren't understood.
+- **Driver coverage.** A driver counts as named if one bullet names its scope and line and uses language for the right driver type (for example "hours" or "volume"; "rate" or "pricing"; "% of revenue" or "pts"; "in line with volume"; "offset" plus both divisions; "no material"; `[confirm`). *Limits:* keyword matching can't tell whether the explanation is good, only that the right kind of driver is named next to the right item. A bullet that names every driver type would get credit for all of them.
+- **No invented causes.** *Limits:* causes stated without a causal phrase ("reflects", "on", "from") aren't caught. Pointing at another variance ("driven by Atlas revenue") counts as supported. A supported driver keyword anywhere in the cause passes, even if the claim around it is wrong.
+- **No false alarms.** Problem vocabulary ("concern", "overrun", "issue", "pressure", "needs attention", "investigate", "risk", ...) tied to a fine item is a false alarm. In a noise-only month, any problem language is. "not a concern" is allowed. *Limits:* judged by vocabulary, so "the overrun is fine" fails and "this deserves a closer look" passes.
+- **The pass bar can be met by saying nothing.** A response with no figures and no causal phrases scores 100% on figures, attribution and direction (nothing to check) and passes. Driver coverage and the must-mention column in the Excel scorecard expose this, but they don't gate pass/fail in v1.
+
+## Sample scorecards
+
+Committed under [`results/sample/`](results/sample/): the full Markdown and Excel scorecards for both baselines, plus the sloppy run's seeded error log.
+
+| Measure | `template` | `sloppy` |
+|---|---:|---:|
+| **Pass rate** | **100.0%** (40/40) | **5.0%** (2/40) |
+| Figure accuracy | 100.0% | 87.6% |
+| Attribution | 100.0% | 90.3% |
+| Direction | 100.0% | 89.2% |
+| Driver coverage | 79.2% | 50.8% |
+| No invented causes | 100.0% | 60.0% |
+| No false alarms | 100.0% | 100.0% |
+
+- **`template`** is rule-based commentary built straight from the report numbers (it never sees the answer key). It's exact on figures, attribution and direction, so it passes every case. But it's a weak *explainer*: it scores 0% driver coverage on `unexplained_miss` (never says `[confirm]`), 50% on `cost_with_volume` (never says "in line with volume") and 67% on `offsetting_divisions` (never names the offset).
+- **`sloppy`** is the template output with seeded, logged errors: about 15% of figures off by a transposed digit or a rounding slip, figures attributed to the wrong division, flipped favorable/unfavorable words, invented causes and dropped drivers (72 figure slips, 20 invented causes, 13 missed drivers, 9 wrong attributions and 7 flipped directions across the 40 cases). It exists to prove each scorer catches what it should. The tests use the error log as truth and check that every seeded error is caught by its scorer. It seeds no false alarms; that measure is tested with hand-written trap responses instead.
+
+### Claude run
+
+*Placeholder: I'll add the results of a Claude run here, scored with the steps below.*
+
+## How to test an AI for free
+
+No API keys and no paid services. The harness makes no network calls. You run the AI by hand in a separate Claude Code session.
+
+1. Export the prompts (only the prompts, no answer keys) to a folder **outside** this repo:
+   ```bash
+   python -m fpa_evals export --out ~/Desktop/Github/fpa-ai-evals-run
+   ```
+2. Open a **fresh** Claude Code session in that folder. Ask it to read `README.txt` and write a `response.md` for every `case_NNN/prompt.md`.
+3. Import and score:
+   ```bash
+   python -m fpa_evals import --from ~/Desktop/Github/fpa-ai-evals-run --name claude-run-1
+   python -m fpa_evals compare template claude-run-1
+   ```
+   Import rejects the folder with a clear message if any case is missing a `response.md` or if there are extra folders.
+
+**Why a fresh session in a separate folder matters:** the answer keys live in this repo. A session that has opened this repo, or can browse into it, may have seen the planted drivers, and its score would measure memory, not judgment. That's answer-key contamination. The export folder holds nothing but prompts, export refuses to write inside the repo, and a fresh session starts with no context. (It's also why no Claude responses were generated in the session that built this harness: that session had seen the keys.)
+
+## Setup
+
+Python 3.10+. The environment lives outside the repo because this folder syncs to iCloud:
+
+```bash
+python3.15 -m venv ~/.venvs/fpa-ai-evals
+source ~/.venvs/fpa-ai-evals/bin/activate
+pip install -e ".[dev]"
+```
+
+Then:
+
+```bash
+python -m fpa_evals generate                 # the 40 cases, under cases/
+python -m fpa_evals run --model template     # responses under runs/template/
+python -m fpa_evals run --model sloppy
+python -m fpa_evals score --run template     # prints and saves results/template/
+python -m fpa_evals compare template sloppy
+pytest
+```
+
+`scripts/make_sample_results.sh` regenerates everything under `results/sample/`.
+
+Layout: `src/fpa_evals/` holds `engine.py` (the self-contained variance engine), `cases.py` (scenario templates, prompts, answer keys), `baselines.py`, `scoring.py`, `runs.py` (baseline runs, export, import), `report.py` (scorecards, Excel, compare) and `cli.py`. Generated cases are committed under `cases/` so results can be checked. Each case folder also has `report.yaml`, the report's numbers in structured form, which the template baseline reads. It's never exported.
+
+## Known limits
+
+- **Rule-based scoring.** Deterministic and checkable, but it matches words and numbers, not meaning. See the limits listed under each rule above. A response can game the keyword measures, and a careful human writer can occasionally trip a rule.
+- **English-only parsing**, US-style figures ($1,234.5K), and the vocabulary in `scoring.py`.
+- **Synthetic data.** One made-up company, one month per case, nine scenario types. Real months have several drivers at once, accruals, reclasses and context no report shows.
+- **The pass bar checks safety, not usefulness**, and an empty response can pass it (see above).
+
+## What I'd add next
+
+- AI-assisted grading for the judgment calls (is the driver explanation actually right?), checked against human labels before it's trusted.
+- More scenario templates: mix shift between divisions, one-time items, accrual reversals, months with two drivers at once.
+- Scoring the draft commentary from fpa-variance-mcp's close agent directly.
+
+## How this was built
+
+Designed by me, built with Claude Code. I set the test cases, the scoring rules and the pass bar, and checked the results.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

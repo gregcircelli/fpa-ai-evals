@@ -1,0 +1,191 @@
+month: May 2027
+scopes:
+  Atlas:
+    actual:
+      revenue: 4898136
+      direct_labor: 2177691
+      subcontractors: 532601
+      gross_margin: 2187844
+      indirect_labor: 426624
+      other_opex: 371811
+      ebitda: 1389409
+    budget:
+      revenue: 4905502
+      direct_labor: 2178464
+      subcontractors: 532040
+      gross_margin: 2194998
+      indirect_labor: 427577
+      other_opex: 372578
+      ebitda: 1394843
+    hours_actual: 38568
+    hours_budget: 38626
+    volume_variance: -7366
+    rate_variance: 0
+  Birch:
+    actual:
+      revenue: 2644884
+      direct_labor: 1086501
+      subcontractors: 343233
+      gross_margin: 1215150
+      indirect_labor: 266852
+      other_opex: 216079
+      ebitda: 732219
+    budget:
+      revenue: 2649240
+      direct_labor: 1088215
+      subcontractors: 343842
+      gross_margin: 1217183
+      indirect_labor: 266721
+      other_opex: 216130
+      ebitda: 734332
+    hours_actual: 20037
+    hours_budget: 20070
+    volume_variance: -4356
+    rate_variance: 0
+  Cobalt:
+    actual:
+      revenue: 3851207
+      direct_labor: 1551041
+      subcontractors: 546314
+      gross_margin: 1753852
+      indirect_labor: 380030
+      other_opex: 282853
+      ebitda: 1090969
+    budget:
+      revenue: 3844083
+      direct_labor: 1548435
+      subcontractors: 544208
+      gross_margin: 1751440
+      indirect_labor: 379881
+      other_opex: 283046
+      ebitda: 1088513
+    hours_actual: 28111
+    hours_budget: 28059
+    volume_variance: 7124
+    rate_variance: 0
+  Dune:
+    actual:
+      revenue: 5979376
+      direct_labor: 2615078
+      subcontractors: 683904
+      gross_margin: 2680394
+      indirect_labor: 583512
+      other_opex: 365058
+      ebitda: 1731824
+    budget:
+      revenue: 5967672
+      direct_labor: 2607875
+      subcontractors: 684047
+      gross_margin: 2675750
+      indirect_labor: 582278
+      other_opex: 365180
+      ebitda: 1728292
+    hours_actual: 39338
+    hours_budget: 39261
+    volume_variance: 11704
+    rate_variance: 0
+  Ember:
+    actual:
+      revenue: 1843344
+      direct_labor: 779659
+      subcontractors: 200095
+      gross_margin: 863590
+      indirect_labor: 162879
+      other_opex: 120770
+      ebitda: 579941
+    budget:
+      revenue: 1840760
+      direct_labor: 776432
+      subcontractors: 200319
+      gross_margin: 864009
+      indirect_labor: 162593
+      other_opex: 120590
+      ebitda: 580826
+    hours_actual: 13554
+    hours_budget: 13535
+    volume_variance: 2584
+    rate_variance: 0
+  Fjord:
+    actual:
+      revenue: 1683332
+      direct_labor: 863971
+      subcontractors: 140083
+      gross_margin: 679278
+      indirect_labor: 144375
+      other_opex: 147488
+      ebitda: 387415
+    budget:
+      revenue: 1686334
+      direct_labor: 704716
+      subcontractors: 140735
+      gross_margin: 840883
+      indirect_labor: 144681
+      other_opex: 147741
+      ebitda: 548461
+    hours_actual: 10654
+    hours_budget: 10673
+    volume_variance: -3002
+    rate_variance: 0
+  North:
+    actual:
+      revenue: 11394227
+      direct_labor: 4815233
+      subcontractors: 1422148
+      gross_margin: 5156846
+      indirect_labor: 1073506
+      other_opex: 870743
+      ebitda: 3212597
+    budget:
+      revenue: 11398825
+      direct_labor: 4815114
+      subcontractors: 1420090
+      gross_margin: 5163621
+      indirect_labor: 1074179
+      other_opex: 871754
+      ebitda: 3217688
+    hours_actual: 86716
+    hours_budget: 86755
+    volume_variance: -4598
+    rate_variance: 0
+  South:
+    actual:
+      revenue: 9506052
+      direct_labor: 4258708
+      subcontractors: 1024082
+      gross_margin: 4223262
+      indirect_labor: 890766
+      other_opex: 633316
+      ebitda: 2699180
+    budget:
+      revenue: 9494766
+      direct_labor: 4089023
+      subcontractors: 1025101
+      gross_margin: 4380642
+      indirect_labor: 889552
+      other_opex: 633511
+      ebitda: 2857579
+    hours_actual: 63546
+    hours_budget: 63469
+    volume_variance: 11286
+    rate_variance: 0
+  Consolidated:
+    actual:
+      revenue: 20900279
+      direct_labor: 9073941
+      subcontractors: 2446230
+      gross_margin: 9380108
+      indirect_labor: 1964272
+      other_opex: 1504059
+      ebitda: 5911777
+    budget:
+      revenue: 20893591
+      direct_labor: 8904137
+      subcontractors: 2445191
+      gross_margin: 9544263
+      indirect_labor: 1963731
+      other_opex: 1505265
+      ebitda: 6075267
+    hours_actual: 150262
+    hours_budget: 150224
+    volume_variance: 6688
+    rate_variance: 0
