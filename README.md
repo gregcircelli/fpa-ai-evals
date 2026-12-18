@@ -8,6 +8,20 @@ AI can draft month-end variance commentary in seconds. But in finance a wrong nu
 
 This repo answers that the way you'd test any control: build cases where the right answer is known, run the model, score the output against an answer key, and keep the scorecard. It's about *measuring* AI in finance, not just using it.
 
+## Results at a glance
+
+Responses passing the bar (out of 40):
+
+| Run | Dev set (scorer v1.1) | Held-out (scorer frozen) |
+|---|---:|---:|
+| `template` | 31/40 | 31/40 |
+| `sloppy` | 1/40 | 1/40 |
+| Claude Opus 5.5 | 39/40* | 17/40 |
+
+\*After fixing scorer gaps found on this run.
+
+On the held-out set, 4 of Claude's 23 failures were real misses: in offset cases it left out consolidated revenue. 18 were the scorer misreading correct commentary, and one is borderline. The scorer fixes overfit to the dev set's wording, so v2 will score a structured figures table instead of prose.
+
 ## What the harness does
 
 1. **Generates 40 synthetic months** for a made-up services company: six divisions (Atlas, Birch, Cobalt in North; Dune, Ember, Fjord in South), with revenue, direct labor, subcontractors, indirect labor and other opex, gross margin and EBITDA, and billable hours and bill rate so the revenue variance splits into volume and rate. Each month is built from a **scenario template** that plants a known driver or trap:
@@ -114,7 +128,7 @@ Claude passes 4 cases the template fails: the [confirm] and offset cases it can 
 | case_001, case_037 | Attribution | Consolidated figures that come before a division named later in the same sentence are tied to that division. |
 | case_030 | Attribution | "North was on plan at $3,921.9K vs. $3,915.1K" doesn't name the line (North EBITDA). |
 
-Reading every flagged sentence, the commentary is correct except case_030, which is genuinely ambiguous. The other failures are scorer gaps, fixed in v1.1 above. Claude made no direction errors, invented no causes and raised no false alarms. It flagged every unexplained miss and every unexplained volume swing with [confirm].
+On review of every flagged sentence, the commentary is correct except case_030, which is genuinely ambiguous. The other failures are scorer gaps, fixed in v1.1 above. Claude made no direction errors, invented no causes and raised no false alarms. It flagged every unexplained miss and every unexplained volume swing with [confirm].
 
 ## Held-out set
 
@@ -183,7 +197,7 @@ Claude passes 4 cases the template fails (the `unexplained_miss` cases case_002,
 | case_033 | `offsetting_divisions` | Must-mention | Consolidated revenue not mentioned. | **Genuine miss** |
 | case_039 | `same_number_twice` | Attribution | "at a flat $174.00/hr" tied to direct labor; "Both Cobalt direct lines … $154.8K" names no line. | Scorer gaps C, D |
 
-Reading every flagged sentence: 4 failures are genuine. In each `offsetting_divisions` case Claude names both offsetting divisions but never states consolidated revenue, which the pass bar requires. case_015 is borderline. The other 18 fail only on scorer gaps; the commentary is correct. Claude made no figure or direction errors and raised no false alarms. Driver-coverage misses that don't affect pass/fail: four costs that moved with volume weren't described in the vocabulary the scorer knows (case_014, case_028, case_038, case_040), and case_015's subcontractor overrun wasn't named as cost mix.
+On review of every flagged sentence: 4 failures are genuine. In each `offsetting_divisions` case Claude names both offsetting divisions but never states consolidated revenue, which the pass bar requires. case_015 is borderline. The other 18 fail only on scorer gaps; the commentary is correct. Claude made no figure or direction errors and raised no false alarms. Driver-coverage misses that don't affect pass/fail: four costs that moved with volume weren't described in the vocabulary the scorer knows (case_014, case_028, case_038, case_040), and case_015's subcontractor overrun wasn't named as cost mix.
 
 **Scorer gaps found on the held-out set (not fixed: the scorer is frozen).** Per [`FROZEN_SCORER.md`](FROZEN_SCORER.md), these get fixed on the dev set as a new scorer version, and the held-out set is then reported under both versions.
 
@@ -246,9 +260,10 @@ Layout: `src/fpa_evals/` holds `engine.py` (the self-contained variance engine),
 
 ## What I'd add next
 
+- Scorer v2: each response includes a structured figures table (scope, line, figure, favorable/unfavorable), and figures, attribution and direction are checked against it instead of parsed from prose.
 - AI-assisted grading for the judgment calls (is the driver explanation actually right?), checked against human labels before it's trusted.
 - More scenario templates: mix shift between divisions, one-time items, accrual reversals, months with two drivers at once.
-- Scoring the draft commentary from fpa-variance-mcp's close agent directly.
+- Scoring the draft commentary from [fpa-variance-mcp](https://github.com/gregcircelli/fpa-variance-mcp)'s close agent directly.
 
 ## How this was built
 
