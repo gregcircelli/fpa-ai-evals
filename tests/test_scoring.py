@@ -227,3 +227,76 @@ def test_unexplained_without_confirm_fails_the_bar(all_cases):
     c = case_of(all_cases, "unexplained_miss")
     r = S.score_response(_template_text(c), c.key)
     assert not r["gates"]["must_mention"] and not r["passed"]
+
+
+# ---------------------------------------------------------------- scorer v1.1 parsing fixes
+def _key(*figs, drivers=()):
+    """A minimal answer key: figs are (scope, line, unit, value)."""
+    return {
+        "case_id": "t", "template": "t", "threshold": {"abs_usd": 50_000, "pct": 2.0},
+        "allowed_figures": [{"scope": s, "line": ln, "kind": "x", "unit": u, "value": v} for s, ln, u, v in figs],
+        "material_items": [], "drivers": list(drivers), "not_problem": [], "must_mention": [],
+    }
+
+
+def test_threshold_quote_allowed_only_in_threshold_context():
+    key = _key(("Cobalt", "ebitda", "usd", 81_000.0))
+    quoted = S.parse("- Cobalt EBITDA moved $81.0K, under the $50.0K and 2.0% materiality threshold? No, above it.")
+    assert not S.figure_accuracy(quoted, key).failures and not S.attribution(quoted, key).failures
+    bare = S.parse("- Cobalt EBITDA moved $81.0K, about $50.0K more than last month.")
+    assert [f.why for f in S.figure_accuracy(bare, key).failures] == ["$50.0K does not match any figure in the report"]
+
+
+def test_billable_hours_and_bill_rate_belong_to_revenue():
+    key = _key(("Dune", "revenue", "pct", 0.4), ("Dune", "revenue", "usd", 171.0), ("Dune", "subcontractors", "usd", 98_200.0))
+    text = S.parse("- Dune subcontractors ran $98.2K over budget. Billable hours rose only 0.4% and the bill rate held at $171.00/hr, so it isn't a volume story.")
+    assert not S.attribution(text, key).failures
+    # Bare "hours" in a cost phrase is not the revenue line.
+    key2 = _key(("Dune", "revenue", "pct", 0.4))
+    wrong = S.parse("- Dune subcontractors tracked hours closely, up 0.4%.")
+    assert S.attribution(wrong, key2).failures
+
+
+def test_revenue_after_with_is_still_revenue():
+    key = _key(("South", "revenue", "usd", 140_300.0), ("South", "ebitda", "usd", 61_000.0))
+    ok = S.parse("- South EBITDA beat budget by $61.0K, with revenue ahead by $140.3K.")
+    assert not S.attribution(ok, key).failures
+    # "in line with revenue" is still a ratio phrase, not the revenue line.
+    assert [ln for _, ln in S._line_mentions("costs moved in line with revenue")] == []
+
+
+def test_paired_figures_map_in_order():
+    key = _key(("Atlas", "indirect_labor", "pts", 3.1), ("Atlas", "other_opex", "pts", 0.4),
+               ("Atlas", "subcontractors", "pts", 0.9))
+    ok = S.parse("- Atlas indirect labor and other opex were flat in dollars but rose 3.1 pts and 0.4 pts of revenue.")
+    assert not S.attribution(ok, key).failures
+    from_bullet = S.parse("- Atlas indirect labor and other opex were flat in dollars. As shares of revenue they rose (3.1 pts and 0.4 pts).")
+    assert not S.attribution(from_bullet, key).failures
+    # A pair can only map to lines that were named.
+    bad = S.parse("- Atlas indirect labor and other opex rose 3.1 pts and 0.9 pts of revenue.")
+    fails = S.attribution(bad, key).failures
+    assert len(fails) == 1 and fails[0].why.startswith("0.9 pts")
+
+
+def test_figure_before_a_later_scope():
+    key = _key(("Consolidated", "other_opex", "usd", 96_400.0), ("Fjord", "other_opex", "usd", 95_900.0))
+    ok = S.parse("- Other opex was $96.4K over budget, and nearly all of it ($95.9K) is in Fjord.")
+    assert not S.attribution(ok, key).failures
+    ok2 = S.parse("- Other opex came in $96.4K over budget, nearly all of it in Fjord.")
+    assert not S.attribution(ok2, key).failures
+    # A division figure placed before the wrong division still fails.
+    key2 = _key(("Fjord", "other_opex", "usd", 95_900.0))
+    bad = S.parse("- Other opex rose $95.9K at Ember.")
+    assert S.attribution(bad, key2).failures
+
+
+def test_unnamed_line_still_fails():
+    key = _key(("North", "ebitda", "usd", 3_921_900.0))
+    text = S.parse("- South EBITDA fell short.\n- North was on plan at $3,921.9K.")
+    assert S.attribution(text, key).failures
+
+
+def test_noise_vocabulary():
+    drv = {"type": "noise", "scope": "Consolidated", "line": "ebitda"}
+    for t in ("- Nothing is material this month.", "- No line or division crosses the materiality threshold."):
+        assert S.driver_named(S.parse(t), drv), t

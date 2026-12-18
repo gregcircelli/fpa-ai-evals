@@ -33,7 +33,7 @@ SCOPE_PATTERNS: list[tuple[str, re.Pattern]] = [
 ]
 LINE_PATTERNS: list[tuple[str, re.Pattern]] = [
     # "% of revenue" and "in line with revenue" describe a ratio, not the revenue line.
-    ("revenue", re.compile(r"(?<!of )(?<!with )\b(revenue|sales|top line)\b", re.I)),
+    ("revenue", re.compile(r"(?<!of )(?<!line with )(?<!consistent with )(?<!pace with )\b(revenue|sales|top line)\b", re.I)),
     ("direct_labor", re.compile(r"\bdirect labou?r\b", re.I)),
     ("subcontractors", re.compile(r"\bsub-?contract(?:or|ors|ing)?\b|\bsubs\b", re.I)),
     ("gross_margin", re.compile(r"\bgross margin\b|\bGM\b", re.I)),
@@ -55,7 +55,8 @@ DRIVER_KEYWORDS: dict[str, re.Pattern] = {
         r"|volume[- ]driven|moves? with (?:volume|hours|revenue)|flex(?:ed|es)? with|flat as a (?:%|percent(?:age)?) of revenue"
         r"|with (?:the )?(?:higher|lower|extra|added) (?:volume|hours)", re.I),
     "offset": re.compile(r"\boffset|\bnet(?:ted|s)? (?:out|to)\b|\bcancel", re.I),
-    "noise": re.compile(r"no material|not material|immaterial|no significant|(?:within|below|under) (?:the )?(?:materiality )?threshold", re.I),
+    "noise": re.compile(r"no material|not material|immaterial|no significant|nothing (?:is |was )?material"
+                        r"|(?:within|below|under) (?:the )?(?:materiality )?threshold|\bno (?:line|item|variance)s?\b[^.]{0,80}\bthreshold", re.I),
     "unexplained": re.compile(r"\[confirm", re.I),
 }
 CAUSAL_RE = re.compile(r"\b(due to|driven by|because(?: of)?|as a result of|caused by|owing to|attributable to|thanks to)\b", re.I)
@@ -182,6 +183,18 @@ def _scope_mentions(text: str) -> list[tuple[int, str]]:
     return sorted(keep)
 
 
+# The revenue bridge (billable hours, bill rate) belongs to the revenue line. Used for
+# attribution only, so naming hours doesn't count as mentioning revenue elsewhere.
+BRIDGE_RE = re.compile(r"\bbillable hours\b|\bhours (?:were|was|of|came|rose|fell)\b|\bbill(?:ing)? rate\b"
+                       r"|\bvolume variance\b|\brate variance\b", re.I)
+THRESHOLD_CONTEXT_RE = re.compile(r"threshold|materiality", re.I)
+PAIR_GAP_RE = re.compile(r"^[\s)]*(?:and|&)[\s(]*$", re.I)
+
+
+def _attr_line_mentions(text: str) -> list[tuple[int, str]]:
+    return sorted(_line_mentions(text) + [(m.start(), "revenue") for m in BRIDGE_RE.finditer(text)])
+
+
 def _line_mentions(text: str) -> list[tuple[int, str]]:
     return sorted((m.start(), ln) for ln, pat in LINE_PATTERNS for m in pat.finditer(text))
 
@@ -254,7 +267,9 @@ def figure_accuracy(parsed: Parsed, key: dict) -> MeasureResult:
     Rule: a figure matches if its magnitude is within half a unit of its last written
     digit of any allowed figure of the same unit ($, %, or pts). "%" and "pts" are
     different units: a 2.5-pt change written as "2.5%" only passes if 2.5% happens to
-    be a real figure in the report.
+    be a real figure in the report. A figure equal to the materiality threshold, in a
+    sentence that says "threshold" or "materiality", is allowed as a quote of the
+    instructions (v1.1).
 
     Known limits: signs are not checked here (the direction measure judges direction
     from words), so "-$120K" and "$120K" both match. A figure that matches some other
@@ -266,34 +281,109 @@ def figure_accuracy(parsed: Parsed, key: dict) -> MeasureResult:
     for s in parsed.sentences:
         for f in s.figures:
             total += 1
-            if not _figure_matches(f, key):
+            if not _figure_matches(f, key) and not is_threshold_quote(f, s, key):
                 fails.append(Failure("figure_accuracy", s.text, f"{f.text} does not match any figure in the report", s.bullet))
     return MeasureResult(_pct(total - len(fails), total), total, fails)
+
+
+def is_threshold_quote(fig: Figure, sent: Sentence, key: dict) -> bool:
+    """A figure equal to the materiality threshold ($50.0K or 2.0%), in a sentence that says
+    "threshold" or "materiality", quotes the prompt's instructions and is allowed (v1.1)."""
+    if not THRESHOLD_CONTEXT_RE.search(sent.text):
+        return False
+    th = key["threshold"]
+    target = th["abs_usd"] if fig.unit == "usd" else th["pct"] if fig.unit == "pct" else None
+    return target is not None and abs(abs(fig.value) - target) <= fig.tol * 1.000001 + 1e-9
+
+
+def _context_scope(parsed: Parsed, sent: Sentence) -> str:
+    """The last scope named in earlier sentences of the same bullet, else Consolidated."""
+    earlier = [x for x in parsed.bullet_sentences(sent.bullet) if parsed.sentences.index(x) < parsed.sentences.index(sent)]
+    for x in reversed(earlier):
+        if x.scopes:
+            return x.scopes[-1][1]
+    return E.CONSOLIDATED
+
+
+def _paired_lines(parsed: Parsed, sent: Sentence) -> dict[int, str]:
+    """Paired figures ("+1.7 pts and +1.2 pts") map in order to two lines named before them
+    in the sentence (the last two), else to the first two lines named in the bullet."""
+    out: dict[int, str] = {}
+    figs = sent.figures
+    for a, b in zip(figs, figs[1:]):
+        if a.unit != b.unit or not PAIR_GAP_RE.match(sent.text[a.end:b.start]):
+            continue
+        before = []
+        for pos, ln in _attr_line_mentions(sent.text):
+            if pos < a.start and ln not in before:
+                before.append(ln)
+        if len(before) >= 2:
+            lines = before[-2:]
+        else:
+            lines = []
+            for x in parsed.bullet_sentences(sent.bullet):
+                for _, ln in _attr_line_mentions(x.text):
+                    if ln not in lines:
+                        lines.append(ln)
+            lines = lines[:2]
+        if len(lines) == 2:
+            out[a.start], out[b.start] = lines
+    return out
+
+
+def attribution_candidates(parsed: Parsed, sent: Sentence, fig: Figure) -> set[tuple[str, str | None]]:
+    """The (scope, line) places a figure can be read as describing (v1.1).
+
+    Scope: the nearest scope named before the figure in its sentence. If none comes
+    before it, either the next scope named in the sentence or the bullet's context
+    (last scope in an earlier sentence, else Consolidated). Line: the nearest line
+    before the figure (billable hours and bill rate count as revenue), else the next
+    one, else the bullet's first; a paired figure also maps to its paired line.
+    """
+    pos = fig.start
+    before = [m for m in sent.scopes if m[0] <= pos]
+    if before:
+        scopes = {before[-1][1]}
+    else:
+        scopes = {_context_scope(parsed, sent)}
+        after = [m for m in sent.scopes if m[0] > pos]
+        if after:
+            scopes.add(after[0][1])
+    line = _nearest(_attr_line_mentions(sent.text), pos)
+    if line is None:
+        line = next((ln for x in parsed.bullet_sentences(sent.bullet) for _, ln in _attr_line_mentions(x.text)), None)
+    lines = {line}
+    paired = _paired_lines(parsed, sent).get(pos)
+    if paired:
+        lines.add(paired)
+    return {(sc, ln) for sc in scopes for ln in lines}
 
 
 def attribution(parsed: Parsed, key: dict) -> MeasureResult:
     """Each correct figure must sit with the scope and line it actually belongs to.
 
-    Rule: for each figure that passes figure accuracy, the scope (division, region or
-    consolidated) and line it is assigned to (nearest preceding mention in the
-    sentence, else the next mention, else the bullet's first mention) must be one of
-    the places that figure appears in the report. Figures shared by several places
-    (the "same number twice" trap) pass if attributed to any of them.
+    Rule: for each figure that passes figure accuracy, one of the places it can be read
+    as describing (see attribution_candidates: nearest scope and line named before it,
+    with the v1.1 allowances for billable hours / bill rate, figures before a later
+    scope, and paired figures) must be a place that figure appears in the report.
+    Figures shared by several places (the "same number twice" trap) pass if attributed
+    to any of them. Threshold quotes aren't attributed.
 
     Known limits: rule-based attribution can't follow pronouns or references across
     sentences ("it", "the division"); a bullet with no line named fails. Unscoped
-    figures default to consolidated.
+    figures default to the bullet's context, else consolidated. A figure before a later
+    scope passes if it fits either reading, which is lenient.
     """
     fails, total = [], 0
     for s in parsed.sentences:
         for f in s.figures:
             owners = {(a["scope"], a["line"]) for a in _figure_matches(f, key)}
-            if not owners:
-                continue  # wrong figures fail figure_accuracy, not attribution
+            if not owners or is_threshold_quote(f, s, key):
+                continue  # wrong figures fail figure_accuracy; threshold quotes aren't attributed
             total += 1
-            scope, line = assign(parsed, s, f.start)
-            if (scope, line) not in owners:
-                where = f"{scope} {line or '(no line named)'}"
+            cands = attribution_candidates(parsed, s, f)
+            if not cands & owners:
+                where = " or ".join(sorted(f"{sc} {ln or '(no line named)'}" for sc, ln in cands))
                 real = ", ".join(f"{o[0]} {o[1]}" for o in sorted(owners))
                 fails.append(Failure("attribution", s.text, f"{f.text} attributed to {where}; it belongs to {real}", s.bullet))
     return MeasureResult(_pct(total - len(fails), total), total, fails)
